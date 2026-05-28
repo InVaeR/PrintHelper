@@ -11,8 +11,22 @@ from print_helper.core.page import Page, PageSourceType
 SUPPORTED_EXTENSIONS = {".pdf", ".png"}
 
 
+def load_files(paths: list[Path]) -> list[Page]:
+    """
+    Загрузить список файлов и вернуть плоский список страниц.
+
+    Неподдерживаемые расширения пропускаются.
+    """
+    pages: list[Page] = []
+    for path in paths:
+        if path.suffix.lower() not in SUPPORTED_EXTENSIONS:
+            continue
+        pages.extend(load_file(path))
+    return pages
+
+
 def load_file(path: Path) -> list[Page]:
-    """Загрузить файл и вернуть список страниц."""
+    """Загрузить один файл и вернуть список страниц."""
     suffix = path.suffix.lower()
     if suffix == ".pdf":
         return _load_pdf(path)
