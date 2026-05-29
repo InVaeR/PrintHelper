@@ -21,6 +21,14 @@
 ## Установка
 
 ```bash
+git clone https://github.com/InVaeR/PrintHelper.git
+cd PrintHelper
+```
+
+```bash
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
 ## Запуск
