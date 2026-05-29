@@ -27,5 +27,4 @@ desktop.ini
 
 # Project
 *.spec
-output/
-test_files/
+temp/

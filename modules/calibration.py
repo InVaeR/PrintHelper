@@ -4,12 +4,9 @@ from geometry import (
     MM_TO_PT, A4_WIDTH_PT, A4_HEIGHT_PT, 
     A5_WIDTH_PT, A5_HEIGHT_PT, draw_crop_marks
 )
+from paths import ensure_dirs, get_font_path, OUTPUT_DIR
 
-# Динамическое вычисление пути к проекту
-CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
-PROJECT_ROOT = os.path.dirname(CURRENT_DIR)
-FONT_FILE = os.path.join(PROJECT_ROOT, "assets", "fonts", "Roboto-Regular.ttf")
-
+FONT_FILE = get_font_path()
 FONT_NAME = "Roboto"
 
 def draw_centered_text(page, y_pos, text, fontsize=16, color=(0, 0, 0)):
@@ -118,12 +115,31 @@ def draw_instruction_text(page):
     rect = fitz.Rect(30 * MM_TO_PT, 80 * MM_TO_PT, A4_WIDTH_PT - 30 * MM_TO_PT, A4_HEIGHT_PT - 40 * MM_TO_PT)
     page.insert_textbox(rect, instructions, fontsize=14, fontname=FONT_NAME, align=fitz.TEXT_ALIGN_LEFT)
 
-def generate_calibration_pdf(output_path="calibration_test.pdf", base_line_width=1.0, 
+import fitz
+import os
+from geometry import (
+    MM_TO_PT, A4_WIDTH_PT, A4_HEIGHT_PT, 
+    A5_WIDTH_PT, A5_HEIGHT_PT, draw_crop_marks
+)
+from paths import ensure_dirs, get_font_path, OUTPUT_DIR
+
+FONT_FILE = get_font_path()
+FONT_NAME = "Roboto"
+
+# ... [Функции draw_centered_text, draw_base_page_elements, draw_calibration_grid, draw_instruction_text ОСТАЮТСЯ БЕЗ ИЗМЕНЕНИЙ] ...
+
+def generate_calibration_pdf(output_path=None, base_line_width=1.0, 
                              show_a5_frame=True, show_crop_marks=True, 
                              crop_offset_mm=2.0, crop_length_mm=8.0):
     
+    ensure_dirs() # Создаем папки перед сохранением
+    
     if not os.path.exists(FONT_FILE):
-        raise FileNotFoundError(f"Файл шрифта '{FONT_FILE}' не найден! Положите его рядом со скриптом.")
+        raise FileNotFoundError(f"Файл шрифта '{FONT_FILE}' не найден! Положите его в assets/fonts.")
+    
+    # Если путь не передан, сохраняем в temp/output/
+    if output_path is None:
+        output_path = os.path.join(OUTPUT_DIR, "calibration_test.pdf")
     
     config = {
         "base_line_width": base_line_width,
@@ -135,25 +151,21 @@ def generate_calibration_pdf(output_path="calibration_test.pdf", base_line_width
 
     doc = fitz.open()
 
-    # Страница 1
     p1 = doc.new_page(width=A4_WIDTH_PT, height=A4_HEIGHT_PT)
     p1.insert_font(fontname=FONT_NAME, fontfile=FONT_FILE)
     draw_base_page_elements(p1, "ЛИЦЕВАЯ СТОРОНА", 1, config)
     draw_calibration_grid(p1, True, config)
 
-    # Страница 2
     p2 = doc.new_page(width=A4_WIDTH_PT, height=A4_HEIGHT_PT)
     p2.insert_font(fontname=FONT_NAME, fontfile=FONT_FILE)
     draw_base_page_elements(p2, "ОБОРОТНАЯ СТОРОНА", 2, config)
     draw_calibration_grid(p2, False, config)
 
-    # Страница 3
     p3 = doc.new_page(width=A4_WIDTH_PT, height=A4_HEIGHT_PT)
     p3.insert_font(fontname=FONT_NAME, fontfile=FONT_FILE)
     draw_base_page_elements(p3, "ИНСТРУКЦИЯ ПО КАЛИБРОВКЕ", 3, config)
     draw_instruction_text(p3)
 
-    # Страница 4
     p4 = doc.new_page(width=A4_WIDTH_PT, height=A4_HEIGHT_PT)
     p4.insert_font(fontname=FONT_NAME, fontfile=FONT_FILE)
     draw_base_page_elements(p4, "ПУСТОЙ ОБОРОТ ДЛЯ ДУПЛЕКСА", 4, config)
